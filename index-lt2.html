@@ -95,7 +95,8 @@
 
   <div class="card pay" id="payCard">
     <strong>批量模式：一次处理 4 个以上文件 / 需要保留原始列顺序 / 需要导出「查重报告」</strong>
-    <p class="sub" style="margin:8px 0 0">免费版足够处理单月 ≤3 份导出。批量与报告导出：[PLACEHOLDER_PAYMENT_URL]</p>
+    <p class="sub" style="margin:8px 0 0">免费版足够处理单月 ≤3 份导出。批量与报告导出：<a id="payLink" href="[PAYMENT_URL]" target="_blank" rel="noopener" style="color:#4f8cff">点此获取批量版 →</a></p>
+    <p class="sub" style="margin:8px 0 0;font-size:12px">收款未配置？站长请编辑 <code>data/keywords.json</code> 的 <code>monetization.payment_url</code>，或运行 <code>python3 automation/set_payment.py &lt;你的收款链接&gt;</code>。</p>
   </div>
 
   <div class="card" id="tblCard" style="display:none">
