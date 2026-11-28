@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>发票台账查重合并工具</title>
+<meta name="description" content="电子税务局导出的发票明细 CSV 直接拖入，自动按发票号码查重、多文件合并成一张台账、汇总金额税额并导出。纯浏览器本地处理，文件不上传服务器。">
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--line:#262b36;--fg:#e6e8ee;--dim:#8b93a7;--acc:#4f8cff;--warn:#ffb84d;--ok:#4ade80;--dup:#ff6b6b}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg)}
+  .wrap{max-width:1000px;margin:0 auto;padding:40px 20px 80px}
+  h1{font-size:26px;margin:0 0 6px}
+  .sub{color:var(--dim);margin:0 0 24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:14px;cursor:pointer}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  input[type=file]{color:var(--dim);font-size:14px}
+  label{color:var(--dim);font-size:13px;display:block;margin-bottom:6px}
+  input[type=text],select{background:#0c0e12;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:8px 10px;width:100%}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){.grid{grid-template-columns:1fr}}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:4px 0 0}
+  @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+  .kpi{background:#0c0e12;border:1px solid var(--line);border-radius:10px;padding:12px}
+  .kpi .n{font-size:22px;font-weight:600}
+  .kpi .l{color:var(--dim);font-size:12px}
+  .kpi.dup .n{color:var(--dup)}
+  .kpi.ok .n{color:var(--ok)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--dim);font-weight:500;font-size:12px}
+  tr.duprow td{background:#2a1416;color:#ffd7d7}
+  .tblwrap{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:8px}
+  .stat{color:var(--dim);font-size:13px;margin-top:10px}
+  .stat b{color:var(--fg)}
+  .pay{display:none;border-color:#3a2b12;background:#1e1810}
+  .hint{color:var(--dim);font-size:12.5px;margin-top:8px}
+  code{background:#0c0e12;padding:1px 6px;border-radius:5px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>发票台账查重合并工具</h1>
+  <p class="sub"><b>发票 查重 台账 工具</b> — 电子税务局「全量发票查询」导出的 CSV / Excel 直接拖进来：自动按发票号码查重、多份合并成一张台账、汇总金额税额、导出干净台账。<b>全程在你的浏览器里跑，文件不会上传到任何服务器。</b></p>
+
+  <div class="card">
+    <label>拖入或选择发票明细文件（可多选，用于合并多个月份/多张导出）</label>
+    <input id="files" type="file" accept=".csv,.txt,text/csv" multiple>
+    <div class="hint">支持：电子税务局导出的 CSV、Excel「另存为 CSV UTF-8」、多个文件合并。Excel 原生 .xlsx 请先另存为 CSV。</div>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <div>
+        <label>发票号码列名（用于查重）</label>
+        <input id="noCol" type="text" value="发票号码" placeholder="例：发票号码">
+      </div>
+      <div>
+        <label>金额列名（用于汇总，可留空）</label>
+        <input id="amtCol" type="text" value="金额" placeholder="例：金额">
+      </div>
+      <div>
+        <label>税额列名（可留空）</label>
+        <input id="taxCol" type="text" value="税额" placeholder="例：税额">
+      </div>
+      <div>
+        <label>查重口径</label>
+        <select id="mode">
+          <option value="no">仅发票号码（推荐）</option>
+          <option value="no_amt">发票号码 + 金额</option>
+          <option value="row">整行完全相同</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button id="run">开始查重合并</button>
+      <button id="dl" class="ghost" disabled>导出台账 CSV</button>
+      <button id="dldup" class="ghost" disabled>导出重复清单</button>
+    </div>
+    <div class="stat" id="stat">尚未处理文件</div>
+  </div>
+
+  <div class="card" id="resCard" style="display:none">
+    <div class="kpis">
+      <div class="kpi"><div class="n" id="kFiles">0</div><div class="l">文件数</div></div>
+      <div class="kpi"><div class="n" id="kRows">0</div><div class="l">读入明细行</div></div>
+      <div class="kpi dup"><div class="n" id="kDup">0</div><div class="l">重复发票</div></div>
+      <div class="kpi ok"><div class="n" id="kAmt">0</div><div class="l">金额合计（去重后）</div></div>
+    </div>
+    <div class="stat" id="kTax"></div>
+  </div>
+
+  <div class="card pay" id="payCard">
+    <strong>批量模式：一次处理 4 个以上文件 / 需要保留原始列顺序 / 需要导出「查重报告」</strong>
+    <p class="sub" style="margin:8px 0 0">免费版足够处理单月 ≤3 份导出。批量与报告导出：[PLACEHOLDER_PAYMENT_URL]</p>
+  </div>
+
+  <div class="card" id="tblCard" style="display:none">
+    <label>台账预览（前 30 行，重复行标红）</label>
+    <div class="tblwrap"><table id="tbl"></table></div>
+  </div>
+
+  <div class="card">
+    <p class="sub" style="margin:0"><b>不做的事（重要）：</b>本工具不做发票真伪查验，不连税局接口，不做 OCR 图片识别。它只处理你已经导出的表格数据。真伪请上全国增值税发票查验平台。</p>
+    <p class="sub" style="margin:6px 0 0">数据不上传、不写 localStorage、关掉页面即消失。</p>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let cleanRows = [], header = [], dupRows = [];
+
+/* CSV 解析：支持引号包裹、引号内逗号换行、BOM、逗号或制表符分隔 */
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/, '');
+  const first = text.split('\n')[0];
+  const delim = (first.split('\t').length > first.split(',').length) ? '\t' : ',';
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){
+      if (c === '"'){ if (text[i+1] === '"'){ cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else {
+      if (c === '"') q = true;
+      else if (c === delim){ row.push(cur); cur = ''; }
+      else if (c === '\n'){ row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if (c === '\r'){ /* skip */ }
+      else cur += c;
+    }
+  }
+  if (cur.length || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r => r.length && !(r.length === 1 && r[0].trim() === ''));
+}
+
+/* "1,234.56" / "¥1234.56" -> 1234.56 */
+function num(v){
+  if (v == null) return 0;
+  const s = String(v).replace(/[,，\s¥￥]/g, '');
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+const fmt = n => n.toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+$('files').addEventListener('change', e => {
+  $('stat').textContent = e.target.files.length ? `已选择 ${e.target.files.length} 个文件，点击「开始查重合并」` : '尚未处理文件';
+});
+
+$('run').addEventListener('click', async () => {
+  const files = [...$('files').files];
+  if (!files.length){ $('stat').textContent = '请先选择发票明细 CSV 文件'; return; }
+
+  const noCol = $('noCol').value.trim() || '发票号码';
+  const amtCol = $('amtCol').value.trim();
+  const taxCol = $('taxCol').value.trim();
+  const mode = $('mode').value;
+
+  header = []; cleanRows = []; dupRows = [];
+  const seen = new Map(); // key -> first row index
+  let total = 0;
+
+  for (const f of files){
+    const rows = parseCSV(await f.text());
+    if (!rows.length) continue;
+    const h = rows[0];
+    if (!header.length) header = h;
+    let iNo = h.indexOf(noCol); if (iNo < 0) iNo = 0;
+    let iAmt = amtCol ? h.indexOf(amtCol) : -1;
+    let iTax = taxCol ? h.indexOf(taxCol) : -1;
+
+    for (let i = 1; i < rows.length; i++){
+      const r = rows[i];
+      if (r.every(v => String(v).trim() === '')) continue;
+      total++;
+      const no = String(r[iNo] ?? '').trim();
+      let key;
+      if (mode === 'row') key = r.join('\u0001');
+      else if (mode === 'no_amt') key = no + '|' + (iAmt >= 0 ? num(r[iAmt]) : '');
+      else key = no;
+      if (!key) { cleanRows.push(r); continue; }   // 无号码的行保留，不参与查重
+      if (seen.has(key)) dupRows.push({row: r, first: seen.get(key)});
+      else { seen.set(key, cleanRows.length); cleanRows.push(r); }
+    }
+  }
+
+  // 汇总
+  const iAmt = header.indexOf(amtCol), iTax = header.indexOf(taxCol);
+  let sumAmt = 0, sumTax = 0;
+  for (const r of cleanRows){
+    if (iAmt >= 0) sumAmt += num(r[iAmt]);
+    if (iTax >= 0) sumTax += num(r[iTax]);
+  }
+
+  $('kFiles').textContent = files.length;
+  $('kRows').textContent = total;
+  $('kDup').textContent = dupRows.length;
+  $('kAmt').textContent = fmt(sumAmt);
+  $('kTax').innerHTML = (iTax >= 0 ? `税额合计 <b>${fmt(sumTax)}</b> · 价税合计 <b>${fmt(sumAmt + sumTax)}</b>` : '未识别到税额列，可在上方填写列名后重跑');
+  $('resCard').style.display = 'block';
+
+  $('stat').innerHTML = `读入 <b>${total}</b> 行 · 去重后 <b>${cleanRows.length}</b> 行 · 重复 <b>${dupRows.length}</b> 条`
+    + (dupRows.length ? ` · <span style="color:#ff6b6b">重复率 ${(dupRows.length / total * 100).toFixed(1)}%</span>` : '');
+
+  // 表格
+  const t = $('tbl');
+  const head = '<thead><tr>' + header.map(h => `<th>${h}</th>`).join('') + '</tr></thead>';
+  const body = '<tbody>' + cleanRows.slice(0, 30).map(r => '<tr>' + header.map((_, i) => `<td>${r[i] ?? ''}</td>`).join('') + '</tr>').join('')
+    + dupRows.slice(0, 30).map(d => `<tr class="duprow">${header.map((_, i) => `<td>${d.row[i] ?? ''}</td>`).join('')}</tr>`).join('') + '</tbody>';
+  t.innerHTML = head + body;
+  $('tblCard').style.display = 'block';
+
+  $('dl').disabled = !cleanRows.length;
+  $('dldup').disabled = !dupRows.length;
+  if (files.length >= 4 || total > 3000) $('payCard').style.display = 'block';
+});
+
+function toCSV(rows){
+  return rows.map(r => r.map(v => {
+    v = v == null ? '' : String(v);
+    return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }).join(',')).join('\n');
+}
+function save(name, rows){
+  const blob = new Blob(['\uFEFF' + toCSV(rows)], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+$('dl').addEventListener('click', () => save('发票台账-去重-' + new Date().toISOString().slice(0,10) + '.csv', [header, ...cleanRows]));
+$('dldup').addEventListener('click', () => save('发票重复清单-' + new Date().toISOString().slice(0,10) + '.csv',
+  [['重复行序号', ...header], ...dupRows.map((d, i) => [i + 1, ...d.row])]));
+</script>
+</body>
+</html>

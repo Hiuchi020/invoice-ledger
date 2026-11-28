@@ -1,0 +1,18 @@
+{
+  "slug": "invoice-ledger",
+  "title": "发票台账查重合并工具",
+  "description": "电子税务局导出的发票明细 CSV 直接拖入，自动按发票号码查重、多文件合并成一张台账、汇总金额税额并导出。纯浏览器本地处理，文件不上传服务器。",
+  "primary_keyword": "发票 查重 台账 工具",
+  "long_tail": [
+    "发票号码 重复 检测 本地",
+    "多份发票 合并 台账 免费 不上传",
+    "电子税务局 导出 发票 查重 工具"
+  ],
+  "monetization": {
+    "free_tier": "单次 ≤3 文件、查重高亮、金额税额汇总、导出台账与重复清单",
+    "paid_trigger": "文件数 ≥4 或明细 > 3000 行，或需要查重报告 / 保留原始列顺序",
+    "payment_url": "[PLACEHOLDER_PAYMENT_URL]"
+  },
+  "differentiator": "现有方案要么上传发票到别人服务器，要么装 Windows 软件/Excel 插件/Python。本工具浏览器打开即用、零上传、免费。",
+  "template_slot": "[PLACEHOLDER_PAYMENT_URL]"
+}
