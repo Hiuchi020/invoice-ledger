@@ -9,10 +9,18 @@
     "电子税务局 导出 发票 查重 工具"
   ],
   "monetization": {
-    "free_tier": "单次 ≤3 文件、查重高亮、金额税额汇总、导出台账与重复清单",
-    "paid_trigger": "文件数 ≥4 或明细 > 3000 行，或需要查重报告 / 保留原始列顺序",
-    "payment_url": "[PLACEHOLDER_PAYMENT_URL]"
+    "mode": "aggregator",
+    "free_tier": "单次 ≤3 文件、3000 行以内、查重高亮、金额税额汇总、导出台账与重复清单",
+    "paid_trigger": "文件数 >3 或明细 >3000 行，需解锁码激活",
+    "plans": {
+      "batch": "¥19 一次性",
+      "team": "¥99 一次性（5 码）"
+    },
+    "shop_url": "[AFDIAN_URL]",
+    "shop_team_url": "[AFDIAN_TEAM_URL]",
+    "contact": "[CONTACT]",
+    "qr_image": "[QR_IMAGE_URL]",
+    "license_algo": "check = (serial*37 + 9187) mod 10000; code = INV-{serial:04d}-{check:04d}"
   },
-  "differentiator": "现有方案要么上传发票到别人服务器，要么装 Windows 软件/Excel 插件/Python。本工具浏览器打开即用、零上传、免费。",
-  "template_slot": "[PLACEHOLDER_PAYMENT_URL]"
+  "differentiator": "现有方案要么上传发票到别人服务器，要么装 Windows 软件/Excel 插件/Python。本工具浏览器打开即用、零上传、免费。"
 }

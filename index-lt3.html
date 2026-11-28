@@ -94,19 +94,20 @@
   </div>
 
   <div class="card pay" id="payCard">
-    <strong>批量模式 · 一次处理 4 个以上文件 / 保留原始列顺序 / 导出「查重报告」</strong>
-    <p class="sub" style="margin:10px 0 0">免费版足够处理单月 ≤3 份导出。需要批量版：</p>
+    <strong>批量版 · 不限文件数 / 不限行数 / 查重报告</strong>
+    <p class="sub" id="payIntro" style="margin:10px 0 0">免费版每次最多 3 个文件。需要更多：</p>
 
-    <p style="margin:10px 0 0"><a id="payLink" href="[PAYMENT_URL]" target="_blank" rel="noopener" style="display:none;background:#4f8cff;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-size:14px">点此获取批量版 →</a></p>
+    <p style="margin:12px 0 0"><a id="payLink" href="./shop.html" style="display:inline-block;background:#4f8cff;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-size:14px">查看批量版 ¥19 →</a></p>
 
-    <div id="qrBox" style="display:none;margin-top:14px">
-      <div style="background:#fff;border-radius:10px;padding:14px;width:max-content">
-        <img id="qrImg" alt="收款二维码" width="220" height="220" style="display:block;image-rendering:pixelated">
+    <div style="margin-top:18px;padding-top:16px;border-top:1px solid #262b36">
+      <label for="licInput">已有解锁码？输入后激活</label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+        <input id="licInput" type="text" placeholder="INV-0000-0000" autocomplete="off" spellcheck="false"
+               style="max-width:220px;font-family:ui-monospace,Menlo,monospace;letter-spacing:1px">
+        <button id="licBtn" type="button" style="background:#4f8cff;color:#fff;border:0;border-radius:8px;padding:9px 18px;font-size:14px;cursor:pointer">激活</button>
       </div>
-      <p class="sub" style="margin:10px 0 0;font-size:13px">📱 手机：<b>长按二维码</b>识别付款<br>💻 电脑：用微信/支付宝扫码<br>付款后把截图发我，手动开通批量版</p>
+      <p class="sub" id="licMsg" style="margin:8px 0 0;font-size:12.5px"></p>
     </div>
-
-    <p class="sub" id="payHint" style="margin:10px 0 0;font-size:12px">站长提示：收款方式未配置。运行 <code>python3 automation/set_payment.py --qr 你的收款码.png</code> 即可生效。</p>
   </div>
 
   <div class="card" id="tblCard" style="display:none">
@@ -122,6 +123,59 @@
 
 <script>
 const $ = id => document.getElementById(id);
+
+/* ===== 解锁码（离线校验，无后端） ===== */
+var FREE_FILE_LIMIT = 3, FREE_ROW_LIMIT = 3000;
+
+function checkLicense(code){
+  var m = /^INV-(\d{4})-(\d{4})$/i.exec((code || '').trim());
+  if (!m) return false;
+  var serial = parseInt(m[1], 10), chk = parseInt(m[2], 10);
+  return ((serial * 37 + 9187) % 10000) === chk;
+}
+
+function isPro(){
+  try { return checkLicense(localStorage.getItem('inv_ledger_license') || ''); }
+  catch (e) { return false; }
+}
+
+function refreshLicenseUI(){
+  var msg = document.getElementById('licMsg');
+  var intro = document.getElementById('payIntro');
+  var input = document.getElementById('licInput');
+  var btn = document.getElementById('licBtn');
+  if (!msg) return;
+  if (isPro()){
+    msg.style.color = '#4ade80';
+    msg.textContent = '✅ 批量版已激活（本机） · 不限文件数与行数';
+    if (input) input.value = localStorage.getItem('inv_ledger_license') || '';
+    if (btn) btn.textContent = '已激活';
+    if (intro) intro.textContent = '批量版已激活，感谢支持。';
+  } else {
+    msg.style.color = '#8b93a7';
+    msg.textContent = '未激活：免费版每次最多 ' + FREE_FILE_LIMIT + ' 个文件、' + FREE_ROW_LIMIT + ' 行。';
+    if (btn) btn.textContent = '激活';
+  }
+}
+
+function initLicense(){
+  var btn = document.getElementById('licBtn');
+  var input = document.getElementById('licInput');
+  if (!btn) return;
+  btn.addEventListener('click', function(){
+    var code = (input.value || '').trim().toUpperCase();
+    if (checkLicense(code)){
+      try { localStorage.setItem('inv_ledger_license', code); } catch(e){}
+      refreshLicenseUI();
+    } else {
+      var msg = document.getElementById('licMsg');
+      msg.style.color = '#ff6b6b';
+      msg.textContent = '❌ 解锁码不正确，请核对格式 INV-0000-0000 与数字。';
+    }
+  });
+  refreshLicenseUI();
+}
+
 let cleanRows = [], header = [], dupRows = [];
 
 /* CSV 解析：支持引号包裹、引号内逗号换行、BOM、逗号或制表符分隔 */
@@ -156,6 +210,7 @@ function num(v){
 }
 const fmt = n => n.toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
+initLicense();
 $('files').addEventListener('change', e => {
   $('stat').textContent = e.target.files.length ? `已选择 ${e.target.files.length} 个文件，点击「开始查重合并」` : '尚未处理文件';
 });
@@ -163,6 +218,15 @@ $('files').addEventListener('change', e => {
 $('run').addEventListener('click', async () => {
   const files = [...$('files').files];
   if (!files.length){ $('stat').textContent = '请先选择发票明细 CSV 文件'; return; }
+
+  // 免费版限额
+  if (!isPro() && files.length > FREE_FILE_LIMIT){
+    $('stat').innerHTML = '<span style="color:#ffb84d">免费版一次最多 ' + FREE_FILE_LIMIT + ' 个文件（你选了 ' + files.length
+      + ' 个）。</span> 升级批量版或用解锁码激活：<a href="./shop.html" style="color:#4f8cff">查看批量版 →</a>';
+    $('payCard').style.display = 'block';
+    refreshLicenseUI();
+    return;
+  }
 
   const noCol = $('noCol').value.trim() || '发票号码';
   const amtCol = $('amtCol').value.trim();
@@ -212,6 +276,14 @@ $('run').addEventListener('click', async () => {
   $('kTax').innerHTML = (iTax >= 0 ? `税额合计 <b>${fmt(sumTax)}</b> · 价税合计 <b>${fmt(sumAmt + sumTax)}</b>` : '未识别到税额列，可在上方填写列名后重跑');
   $('resCard').style.display = 'block';
 
+  if (!isPro() && total > FREE_ROW_LIMIT){
+    cleanRows = cleanRows.slice(0, 0); dupRows = [];
+    $('stat').innerHTML = `<span style="color:#ffb84d">免费版单次最多 ${FREE_ROW_LIMIT} 行（本次 ${total} 行）。</span> 升级批量版：<a href="./shop.html" style="color:#4f8cff">查看 →</a>`;
+    $('payCard').style.display = 'block';
+    refreshLicenseUI();
+    return;
+  }
+
   $('stat').innerHTML = `读入 <b>${total}</b> 行 · 去重后 <b>${cleanRows.length}</b> 行 · 重复 <b>${dupRows.length}</b> 条`
     + (dupRows.length ? ` · <span style="color:#ff6b6b">重复率 ${(dupRows.length / total * 100).toFixed(1)}%</span>` : '');
 
@@ -244,28 +316,6 @@ function save(name, rows){
 $('dl').addEventListener('click', () => save('发票台账-去重-' + new Date().toISOString().slice(0,10) + '.csv', [header, ...cleanRows]));
 $('dldup').addEventListener('click', () => save('发票重复清单-' + new Date().toISOString().slice(0,10) + '.csv',
   [['重复行序号', ...header], ...dupRows.map((d, i) => [i + 1, ...d.row])]));
-</script>
-<script>
-/* 收款方式渲染：链接优先，其次二维码，都没有则显示站长提示 */
-(function(){
-  var cfg = { link: "[PAYMENT_URL]", qr: "[QR_IMAGE_URL]" };
-  /* 支持 https 直链，也支持 data:image/... 的 base64 内嵌 */
-  var isUrl = function(s){
-    return typeof s === "string" && (s.indexOf("http") === 0 || s.indexOf("data:image/") === 0);
-  };
-  var link = document.getElementById("payLink");
-  var box  = document.getElementById("qrBox");
-  var img  = document.getElementById("qrImg");
-  var hint = document.getElementById("payHint");
-  if (!link || !box || !img || !hint) return;
-  if (isUrl(cfg.link)) {
-    link.style.display = "inline-block"; hint.style.display = "none";
-  } else if (isUrl(cfg.qr)) {
-    img.src = cfg.qr; box.style.display = "block"; hint.style.display = "none";
-  } else {
-    hint.style.display = "block";
-  }
-})();
 </script>
 </body>
 </html>

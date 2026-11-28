@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>购买批量版 · 发票台账查重合并工具</title>
+<meta name="description" content="发票台账查重合并工具批量版：不限文件数、导出查重报告、保留原始列顺序。支持微信/支付宝/爱发电付款，付款后发放解锁码。">
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--line:#262b36;--fg:#e6e8ee;--dim:#8b93a7;--acc:#4f8cff;--ok:#4ade80;--gold:#ffb84d}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg)}
+  .wrap{max-width:1000px;margin:0 auto;padding:48px 20px 90px}
+  .hero{text-align:center;margin-bottom:40px}
+  h1{font-size:30px;margin:0 0 10px}
+  .lead{color:var(--dim);font-size:16px;margin:0}
+  .prices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:36px}
+  @media(max-width:820px){.prices{grid-template-columns:1fr}}
+  .plan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;position:relative;display:flex;flex-direction:column}
+  .plan.hot{border-color:var(--acc);box-shadow:0 0 0 1px rgba(79,140,255,.25)}
+  .plan .tag{position:absolute;top:-11px;left:20px;background:var(--acc);color:#fff;font-size:11px;padding:2px 10px;border-radius:99px}
+  .plan h3{margin:0 0 4px;font-size:17px}
+  .plan .price{font-size:32px;font-weight:700;margin:8px 0 2px}
+  .plan .price small{font-size:13px;font-weight:400;color:var(--dim)}
+  .plan ul{list-style:none;padding:0;margin:16px 0 20px;font-size:13.5px;flex:1}
+  .plan li{padding:5px 0;color:var(--dim)}
+  .plan li::before{content:"✓ ";color:var(--ok)}
+  .plan li.no{color:#5a6072}
+  .plan li.no::before{content:"— ";color:#5a6072}
+  .btn{display:block;text-align:center;padding:11px;border-radius:9px;text-decoration:none;font-size:14px;font-weight:500;background:var(--acc);color:#fff;border:0;cursor:pointer;width:100%}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+  .btn:disabled,.btn.locked{background:#2a2f3c;color:#6b7280;cursor:not-allowed}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:18px}
+  h2{font-size:18px;margin:0 0 14px}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0}
+  .steps li{counter-increment:s;padding:12px 0 12px 42px;position:relative;border-bottom:1px solid var(--line);font-size:14px}
+  .steps li:last-child{border-bottom:0}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:26px;height:26px;border-radius:50%;background:#1e2531;color:var(--acc);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:600}
+  .qrcol{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start}
+  @media(max-width:640px){.qrcol{grid-template-columns:1fr}}
+  .qrbox{background:#fff;border-radius:12px;padding:14px;width:220px}
+  .qrbox img{display:block;width:192px;height:192px;image-rendering:pixelated}
+  input[type=text]{background:#0c0e12;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:11px 13px;width:100%;font-size:14px;font-family:ui-monospace,Menlo,monospace;letter-spacing:1px}
+  .row{display:flex;gap:10px;margin-top:12px}
+  .msg{font-size:13px;margin-top:10px;min-height:20px}
+  .msg.ok{color:var(--ok)}
+  .msg.err{color:#ff6b6b}
+  details{border-top:1px solid var(--line);padding:14px 0}
+  details:first-of-type{border-top:0}
+  summary{cursor:pointer;font-size:14px;color:var(--fg)}
+  details p{color:var(--dim);font-size:13.5px;margin:10px 0 0}
+  .note{color:var(--dim);font-size:12.5px;margin-top:14px}
+  code{background:#0c0e12;padding:1px 6px;border-radius:5px;font-size:12px}
+  a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>批量版 · 一次买断，永久使用</h1>
+    <p class="lead">免安装、不上传。付款后拿到解锁码，在工具页输入即解锁。</p>
+  </div>
+
+  <div class="prices">
+    <div class="plan">
+      <h3>免费版</h3>
+      <div class="price">¥0</div>
+      <ul>
+        <li>单次 ≤3 个文件</li>
+        <li>发票号码查重</li>
+        <li>金额 / 税额汇总</li>
+        <li>导出台账与重复清单</li>
+        <li class="no">批量多文件</li>
+        <li class="no">查重报告</li>
+      </ul>
+      <a class="btn ghost" href="./index.html">直接使用</a>
+    </div>
+
+    <div class="plan hot">
+      <span class="tag">最常买</span>
+      <h3>批量版</h3>
+      <div class="price">¥19 <small>一次性</small></div>
+      <ul>
+        <li>不限文件数量</li>
+        <li>不限明细行数</li>
+        <li>三种查重口径</li>
+        <li>导出台账与重复清单</li>
+        <li>查重报告导出</li>
+        <li>后续小版本更新免费</li>
+      </ul>
+      <a class="btn" id="buyMain" href="https://afdian.net/a/demo">立即购买 →</a>
+    </div>
+
+    <div class="plan">
+      <h3>团队版</h3>
+      <div class="price">¥99 <small>一次性</small></div>
+      <ul>
+        <li>批量版全部功能</li>
+        <li>5 个解锁码（5 台电脑）</li>
+        <li>可自建内网镜像</li>
+        <li>邮件支持</li>
+        <li class="no">定制字段映射</li>
+        <li class="no">私有部署</li>
+      </ul>
+      <a class="btn ghost" id="buyTeam" href="https://afdian.net/a/demo/item/team">联系购买</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>购买流程</h2>
+    <ol class="steps">
+      <li><b>付款</b> —— 点上方按钮跳转购买页，或扫下方二维码。</li>
+      <li><b>拿到解锁码</b> —— 付款后自动/手动发放，格式形如 <code>INV-0421-6618</code>。</li>
+      <li><b>回工具页激活</b> —— 打开工具，在「批量版」区域输入解锁码，点激活。</li>
+      <li><b>永久生效</b> —— 解锁状态存在你自己浏览器里，不联网、不上传。</li>
+    </ol>
+    <p class="note">付款后 24 小时内未收到解锁码，请把支付截图发到 <b>微信 demo123</b>。</p>
+  </div>
+
+  <div class="card">
+    <h2>扫码付款</h2>
+    <div class="qrcol">
+      <div class="qrbox" id="qrWrap" style="display:none"><img id="qrImg" alt="收款二维码"></div>
+      <div>
+        <p style="margin:0 0 10px;color:var(--dim);font-size:14px">手机打开本页：长按二维码识别付款。电脑：用微信/支付宝扫码。</p>
+        <p id="qrFallback" style="margin:0;color:var(--dim);font-size:14px">收款码未配置。请使用上方购买按钮，或联系 <b>微信 demo123</b>。</p>
+        <p class="note">付款时请在备注里写上你的邮箱或订单用途，方便核对。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>已有解锁码？直接激活</h2>
+    <input id="licInput" type="text" placeholder="INV-0000-0000" autocomplete="off" spellcheck="false">
+    <div class="row"><button class="btn" id="licBtn" style="max-width:180px">激活</button></div>
+    <div class="msg" id="licMsg"></div>
+    <p class="note">激活后回到 <a href="./index.html">工具页</a> 使用，解锁状态保存在本机浏览器。</p>
+  </div>
+
+  <div class="card">
+    <h2>常见问题</h2>
+    <details><summary>解锁码能在几台电脑上用？</summary><p>批量版 1 个码对应 1 台电脑（存在浏览器本地）。团队版含 5 个码。</p></details>
+    <details><summary>换电脑 / 清浏览器缓存后要重新买吗？</summary><p>不用。把原来的解锁码重新输入一次即可。建议自己存一份。</p></details>
+    <details><summary>数据会上传到你们服务器吗？</summary><p>不会。工具是纯前端页面，发票文件从未离开你的电脑，我们也没有服务器可以接收。</p></details>
+    <details><summary>能开发票吗？</summary><p>可以，付款后提供抬头和税号，7 个工作日内开出。</p></details>
+    <details><summary>不支持我的表格格式怎么办？</summary><p>付款后 7 天内可无理由退款，发邮件说明情况即可。</p></details>
+  </div>
+
+  <p class="note" style="text-align:center">本页仅为购买入口 · <a href="./index.html">返回工具</a></p>
+</div>
+
+<script>
+(function(){
+  var CFG = {
+    afdian:  "[AFDIAN_URL]",
+    team:    "[AFDIAN_TEAM_URL]",
+    qr:      "[QR_IMAGE_URL]",
+    contact: "[CONTACT]"
+  };
+
+  var isUrl = function(s){
+    return typeof s === "string" && (s.indexOf("http") === 0 || s.indexOf("data:image/") === 0);
+  };
+
+  // 购买按钮
+  [["buyMain","afdian"],["buyTeam","team"]].forEach(function(pair){
+    var el = document.getElementById(pair[0]);
+    var v = CFG[pair[1]];
+    if (!isUrl(v)) {
+      el.removeAttribute("href");
+      el.className = "btn locked";
+      el.textContent = "购买入口待配置";
+      el.setAttribute("aria-disabled","true");
+    } else {
+      el.href = v;
+    }
+  });
+
+  // 二维码
+  if (isUrl(CFG.qr)) {
+    document.getElementById("qrImg").src = CFG.qr;
+    document.getElementById("qrWrap").style.display = "block";
+    document.getElementById("qrFallback").style.display = "none";
+  }
+
+  // 联系方式
+  document.querySelectorAll("b").forEach(function(b){
+    if (b.textContent === "微信 demo123") b.textContent = CFG.contact;
+  });
+
+  // 解锁码校验（与工具页同一算法）
+  function checkLicense(code){
+    var m = /^INV-(\d{4})-(\d{4})$/i.exec((code || "").trim());
+    if (!m) return false;
+    var serial = parseInt(m[1], 10), chk = parseInt(m[2], 10);
+    return ((serial * 37 + 9187) % 10000) === chk;
+  }
+
+  var msg = document.getElementById("licMsg");
+  document.getElementById("licBtn").addEventListener("click", function(){
+    var code = document.getElementById("licInput").value.trim().toUpperCase();
+    if (checkLicense(code)) {
+      try { localStorage.setItem("inv_ledger_license", code); } catch(e){}
+      msg.className = "msg ok";
+      msg.textContent = "✅ 激活成功，回到工具页即可无限文件数使用。";
+    } else {
+      msg.className = "msg err";
+      msg.textContent = "❌ 解锁码格式不正确，请核对后重试。";
+    }
+  });
+})();
+</script>
+</body>
+</html>
