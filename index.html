@@ -94,9 +94,19 @@
   </div>
 
   <div class="card pay" id="payCard">
-    <strong>批量模式：一次处理 4 个以上文件 / 需要保留原始列顺序 / 需要导出「查重报告」</strong>
-    <p class="sub" style="margin:8px 0 0">免费版足够处理单月 ≤3 份导出。批量与报告导出：<a id="payLink" href="[PAYMENT_URL]" target="_blank" rel="noopener" style="color:#4f8cff">点此获取批量版 →</a></p>
-    <p class="sub" style="margin:8px 0 0;font-size:12px">站长提示：收款链接未配置，按钮暂不可用。运行 <code>python3 automation/set_payment.py &lt;收款链接&gt;</code> 即可生效。</p>
+    <strong>批量模式 · 一次处理 4 个以上文件 / 保留原始列顺序 / 导出「查重报告」</strong>
+    <p class="sub" style="margin:10px 0 0">免费版足够处理单月 ≤3 份导出。需要批量版：</p>
+
+    <p style="margin:10px 0 0"><a id="payLink" href="[PAYMENT_URL]" target="_blank" rel="noopener" style="display:none;background:#4f8cff;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-size:14px">点此获取批量版 →</a></p>
+
+    <div id="qrBox" style="display:none;margin-top:14px">
+      <div style="background:#fff;border-radius:10px;padding:14px;width:max-content">
+        <img id="qrImg" alt="收款二维码" width="220" height="220" style="display:block;image-rendering:pixelated">
+      </div>
+      <p class="sub" style="margin:10px 0 0;font-size:13px">📱 手机：<b>长按二维码</b>识别付款<br>💻 电脑：用微信/支付宝扫码<br>付款后把截图发我，手动开通批量版</p>
+    </div>
+
+    <p class="sub" id="payHint" style="margin:10px 0 0;font-size:12px">站长提示：收款方式未配置。运行 <code>python3 automation/set_payment.py --qr 你的收款码.png</code> 即可生效。</p>
   </div>
 
   <div class="card" id="tblCard" style="display:none">
@@ -234,6 +244,25 @@ function save(name, rows){
 $('dl').addEventListener('click', () => save('发票台账-去重-' + new Date().toISOString().slice(0,10) + '.csv', [header, ...cleanRows]));
 $('dldup').addEventListener('click', () => save('发票重复清单-' + new Date().toISOString().slice(0,10) + '.csv',
   [['重复行序号', ...header], ...dupRows.map((d, i) => [i + 1, ...d.row])]));
+</script>
+<script>
+/* 收款方式渲染：链接优先，其次二维码，都没有则显示站长提示 */
+(function(){
+  var cfg = { link: "[PAYMENT_URL]", qr: "[QR_IMAGE_URL]" };
+  var isUrl = function(s){ return typeof s === "string" && s.indexOf("http") === 0; };
+  var link = document.getElementById("payLink");
+  var box  = document.getElementById("qrBox");
+  var img  = document.getElementById("qrImg");
+  var hint = document.getElementById("payHint");
+  if (!link || !box || !img || !hint) return;
+  if (isUrl(cfg.link)) {
+    link.style.display = "inline-block"; hint.style.display = "none";
+  } else if (isUrl(cfg.qr)) {
+    img.src = cfg.qr; box.style.display = "block"; hint.style.display = "none";
+  } else {
+    hint.style.display = "block";
+  }
+})();
 </script>
 </body>
 </html>
