@@ -249,7 +249,10 @@ $('dldup').addEventListener('click', () => save('发票重复清单-' + new Date
 /* 收款方式渲染：链接优先，其次二维码，都没有则显示站长提示 */
 (function(){
   var cfg = { link: "[PAYMENT_URL]", qr: "[QR_IMAGE_URL]" };
-  var isUrl = function(s){ return typeof s === "string" && s.indexOf("http") === 0; };
+  /* 支持 https 直链，也支持 data:image/... 的 base64 内嵌 */
+  var isUrl = function(s){
+    return typeof s === "string" && (s.indexOf("http") === 0 || s.indexOf("data:image/") === 0);
+  };
   var link = document.getElementById("payLink");
   var box  = document.getElementById("qrBox");
   var img  = document.getElementById("qrImg");
