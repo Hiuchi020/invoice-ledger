@@ -50,3 +50,9 @@
 
 - `index.html` — 单文件应用，零依赖
 - `data/keywords.json` — 关键词与变现配置
+
+## 关于作者 / 支持
+
+独立开发者维护。[爱发电主页](https://afdian.com/a/hiuchi020) · [GitHub](https://github.com/Hiuchi020)
+
+批量版（¥19 买断，不限文件数）在 [购买页](https://hiuchi020.github.io/invoice-ledger/shop.html)。
